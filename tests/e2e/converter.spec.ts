@@ -65,7 +65,7 @@ test('validates, previews, allocates and downloads the exact light patch', async
 
   // Legacy and overlay guidance are both visible in the file list.
   await expect(page.locator('.file-list')).toContainText('旧版 64×32');
-  await expect(page.locator('.file-list')).toContainText('第二层已忽略');
+  await expect(page.locator('.file-list')).toContainText('基础层之外的多余像素（例如第二层）已忽略');
   await page.screenshot({ path: 'test-results/three-skins-desktop.png', fullPage: true });
 
   await page.locator('#generateButton').click();
@@ -113,13 +113,13 @@ test('blocks errors, removes them, and invalidates an existing download when inp
   const errors = await openInChinese(page);
   await page.locator('#fileInput').setInputFiles([
     fixture(validNames[0]),
-    fixture('slim-rejected.png'),
+    fixture('incomplete-arms.png'),
     fixture('transparent-rejected.png'),
   ]);
   await waitForChecks(page);
   await expect(page.locator('.file-item')).toHaveCount(3);
   await expect(page.locator('.file-item.is-invalid')).toHaveCount(2);
-  await expect(page.locator('.file-list')).toContainText('Slim');
+  await expect(page.locator('.file-list')).toContainText('手臂的基础层缺了模型需要使用的纹理像素');
   await expect(page.locator('.file-list')).toContainText('基础层的身体贴图存在透明像素');
   await expect(page.locator('#generateButton')).toBeDisabled();
   await expect(page.locator('#removeInvalidButton')).toBeVisible();
@@ -144,6 +144,7 @@ test('blocks errors, removes them, and invalidates an existing download when inp
 test('shows useful reasons for every rejected fixture', async ({ page }) => {
   const errors = await openInChinese(page);
   await page.locator('#fileInput').setInputFiles([
+    fixture('incomplete-arms.png'),
     fixture('wrong-size.png'),
     fixture('corrupt-crc.png'),
     fixture('animated-rejected.png'),
@@ -155,12 +156,13 @@ test('shows useful reasons for every rejected fixture', async ({ page }) => {
   });
   await waitForChecks(page);
   const text = await page.locator('#fileList').textContent();
+  expect(text).toContain('手臂的基础层缺了模型需要使用的纹理像素');
   expect(text).toContain('128×128');
   expect(text).toContain('PNG 文件损坏或结构无效');
   expect(text).toContain('动画 PNG');
   expect(text).toContain('超过 1 MiB');
-  await expect(page.locator('.file-item.is-invalid')).toHaveCount(4);
-  await expect(page.locator('#queueCount')).toContainText('4 张待处理');
+  await expect(page.locator('.file-item.is-invalid')).toHaveCount(5);
+  await expect(page.locator('#queueCount')).toContainText('5 张待处理');
   await expect(page.locator('#generateButton')).toBeDisabled();
   expect(errors).toEqual([]);
 });
@@ -228,6 +230,19 @@ test('falls back to the expanded atlas when WebGL is unavailable', async ({ page
   await expect(page.locator('#previewNoWebgl')).toBeVisible();
   await expect(page.locator('#generateButton')).toBeEnabled();
   await page.locator('#previewStage').screenshot({ path: 'test-results/preview-fallback.png' });
+});
+
+test('accepts one of the real downloaded Slim layouts and labels its arm approximation', async ({ page }) => {
+  await openInChinese(page);
+  await page.locator('#fileInput').setInputFiles([fixture('skin-d-slim.png')]);
+  await waitForChecks(page);
+  await expect(page.locator('.file-item.is-invalid')).toHaveCount(0);
+  await expect(page.locator('.file-list')).toContainText('Slim 64×64');
+  await expect(page.locator('.file-list')).toContainText('纹理横向拉伸');
+  await expect(page.locator('.file-list')).toContainText('角色手臂会比原版 Slim 略宽');
+  await expect(page.locator('#previewStage')).toHaveAttribute('data-empty', 'false');
+  await expect(page.locator('.pool-prob')).toHaveText('100%');
+  await expect(page.locator('#generateButton')).toBeEnabled();
 });
 
 test('keeps a usable mobile layout and accessible control names', async ({ page }) => {

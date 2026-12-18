@@ -8,7 +8,7 @@ import {
   type PatchSkinInput,
 } from '../types';
 
-const PATCH_FORMAT = 'bp-custom-skin-patch/1';
+const PATCH_FORMAT = 'bp-custom-skin-patch/2';
 const FIXED_ZIP_TIME = new Date(2026, 0, 1, 0, 0, 0);
 
 function slotFilename(slot: number): string {
@@ -19,7 +19,9 @@ function manifest(packageVersion: string, contentId: string): string {
   return [
     'SiiNunit',
     '{',
-    'mod_package : .blocky_passenger_custom_skins',
+    // SCS unit names are dot-separated tokens of at most 12 characters.
+    // `.latest` is the same valid package unit the shipped mod's manifest uses.
+    'mod_package : .latest',
     '{',
     `\tpackage_version: "${packageVersion}"`,
     `\tdisplay_name: "Blocky Passenger Custom Skins ${contentId}"`,
@@ -103,4 +105,3 @@ export async function buildPatch(skins: readonly PatchSkinInput[]): Promise<Gene
   const filename = `BlockyPassenger-Custom-${contentId}.scs`;
   return { bytes, filename, packageVersion, contentId, plan, appearanceCount: skins.length };
 }
-

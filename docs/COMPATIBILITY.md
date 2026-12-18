@@ -37,6 +37,8 @@ It contains no TOBJ, MAT, definition, model, animation, icon or built-in skin. C
 
 The archive is a standard Store (uncompressed) ZIP with the `.scs` extension and a root-level layout, not a Workshop upload wrapper under `universal/`. The in-game gate must confirm that this container and load order are accepted by ETS2.
 
+The manifest uses `mod_package : .latest`, matching the shipped package's unit name. SCS unit-name tokens are limited to 12 characters, so a long multi-token identifier is invalid even if the ZIP is still mounted; the generator test explicitly guards this regression. The manifest's package version is content-derived, while `description.txt` states the required original version.
+
 ## Re-auditing after a Workshop update
 
 1. Record the new Workshop item/package version and dated payload tree hash.

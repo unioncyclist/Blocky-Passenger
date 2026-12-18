@@ -12,15 +12,39 @@ const WIDTH = 64;
 const LEGACY_HEIGHT = 32;
 const CLASSIC_HEIGHT = 64;
 
-const base = {
-  head: [0, 0, 32, 16],
-  torso: [16, 16, 24, 16],
-  rightArm: [40, 16, 16, 16],
-  rightLeg: [0, 16, 16, 16],
-  leftLeg: [16, 48, 16, 16],
-  leftArm: [32, 48, 16, 16],
-  overlay: [32, 0, 32, 16],
+const HEAD_FACES = [
+  [8, 0, 8, 8], // top
+  [16, 0, 8, 8], // bottom
+  [0, 8, 8, 8], // right
+  [8, 8, 8, 8], // front
+  [16, 8, 8, 8], // left
+  [24, 8, 8, 8], // back
+];
+const TORSO_FACES = [
+  [20, 16, 8, 4], // top
+  [28, 16, 8, 4], // bottom
+  [16, 20, 4, 12], // right
+  [20, 20, 8, 12], // front
+  [28, 20, 4, 12], // left
+  [32, 20, 8, 12], // back
+];
+const LIMB_RELATIVE = {
+  right: [0, 4, 4, 12],
+  front: [4, 4, 4, 12],
+  left: [8, 4, 4, 12],
+  back: [12, 4, 4, 12],
+  top: [4, 0, 4, 4],
+  bottom: [8, 0, 4, 4],
 };
+const classicLimb = (x, y) =>
+  Object.values(LIMB_RELATIVE).map(([dx, dy, w, h]) => [x + dx, y + dy, w, h]);
+const classicParts = {
+  armRight: classicLimb(40, 16),
+  armLeft: classicLimb(32, 48),
+  legRight: classicLimb(0, 16),
+  legLeft: classicLimb(16, 48),
+};
+const overlayHead = [32, 0, 32, 16];
 
 function rgba(hex, alpha = 255) {
   const value = hex.replace('#', '');
@@ -36,7 +60,7 @@ function blank(height) {
   return new Uint8Array(WIDTH * height * 4);
 }
 
-function put(image, height, x, y, [r, g, b, a]) {
+function put(image, x, y, [r, g, b, a]) {
   const p = (y * WIDTH + x) * 4;
   image[p] = r;
   image[p + 1] = g;
@@ -44,10 +68,10 @@ function put(image, height, x, y, [r, g, b, a]) {
   image[p + 3] = a;
 }
 
-function fill(image, height, [x, y, w, h], paint) {
+function fill(image, [x, y, w, h], paint) {
   for (let yy = 0; yy < h; yy++) {
     for (let xx = 0; xx < w; xx++) {
-      put(image, height, x + xx, y + yy, paint(xx, yy));
+      put(image, x + xx, y + yy, paint(xx, yy));
     }
   }
 }
@@ -58,49 +82,114 @@ function noise(colorA, colorB, period = 4) {
   return (x, y) => (((x >> 1) + (y >> 1)) % period < 2 ? a : b);
 }
 
-function drawClassicBase(image, height, palette, mirroredLegacy = false) {
-  for (const rect of [base.head, base.torso, base.rightArm, base.rightLeg]) {
-    fill(image, height, rect, () => rgba(palette.skin));
+function paintHead(image, palette) {
+  fill(image, HEAD_FACES[0], () => rgba(palette.hair));
+  fill(image, HEAD_FACES[1], () => rgba(palette.skin));
+  for (const face of [HEAD_FACES[2], HEAD_FACES[4], HEAD_FACES[5]]) {
+    fill(image, face, (_x, y) => rgba(y < 3 ? palette.hair : palette.skin));
   }
-  if (!mirroredLegacy) {
-    fill(image, height, base.leftArm, () => rgba(palette.skin));
-    fill(image, height, base.leftLeg, () => rgba(palette.skin));
-  }
+  fill(image, HEAD_FACES[3], (_x, y) => rgba(y < 2 ? palette.hair : palette.skin));
+  for (const x of [9, 10, 13, 14]) put(image, x, 11, rgba('#17202a'));
+  for (const x of [10, 11, 12, 13]) put(image, x, 14, rgba('#7b241c'));
+}
 
-  // Face: hair above, two dark eyes and a small smile on the front face at (8,8).
-  fill(image, height, [8, 8, 8, 8], (_x, y) =>
-    y < 2 ? rgba(palette.hair) : rgba(palette.skin),
-  );
-  for (const x of [9, 10, 13, 14]) put(image, height, x, 11, rgba('#17202a'));
-  for (const x of [10, 11, 12, 13]) put(image, height, x, 14, rgba('#7b241c'));
-
-  // Torso stripes (front face is x20..27, y20..31, in the same 64-space).
-  fill(image, height, [20, 20, 8, 12], (_x, y) =>
-    y >= 3 && y <= 5 ? rgba(palette.accent) : rgba(palette.shirt),
-  );
-  // Right arm front x44..47, y20..31; right leg front x4..7, y20..31.
-  fill(image, height, [44, 20, 4, 12], noise(palette.arm, palette.accent, 6));
-  fill(image, height, [4, 20, 4, 12], (_x, y) => rgba(y >= 9 ? palette.shoe : palette.pants));
-  // Give classic fixtures matching, non-mirrored pixels on the left limbs too,
-  // so the preview screenshot represents a finished two-armed/legged skin.
-  if (!mirroredLegacy) {
-    fill(image, height, [36, 52, 4, 12], noise(palette.arm, palette.accent, 6));
-    fill(image, height, [20, 52, 4, 12], (_x, y) => rgba(y >= 9 ? palette.shoe : palette.pants));
+function paintTorso(image, palette) {
+  fill(image, TORSO_FACES[0], noise(palette.shirt, palette.accent, 4));
+  fill(image, TORSO_FACES[1], () => rgba(palette.pants));
+  for (const face of [TORSO_FACES[2], TORSO_FACES[3], TORSO_FACES[4], TORSO_FACES[5]]) {
+    fill(image, face, (x, y) =>
+      y >= 3 && y <= 5 ? noise(palette.accent, palette.skin, 4)(x, y) : rgba(palette.shirt),
+    );
   }
 }
 
-function classicAtlas(palette, withOverlay = false) {
-  const image = blank(CLASSIC_HEIGHT);
-  drawClassicBase(image, CLASSIC_HEIGHT, palette);
-  if (withOverlay) {
-    fill(image, CLASSIC_HEIGHT, base.overlay, noise('#f7dc6f', '#b9770e', 2));
+function paintArm(image, faces, palette) {
+  for (const face of faces) {
+    fill(image, face, (x, y) => {
+      if (face[3] === 12 && y >= 10) return rgba(palette.shoe);
+      return noise(palette.arm, palette.accent, 6)(x, y);
+    });
+  }
+}
+
+function paintLeg(image, faces, palette) {
+  for (const face of faces) {
+    fill(image, face, (x, y) => {
+      if (face[3] === 12 && y >= 9) return rgba(palette.shoe);
+      return noise(palette.pants, palette.arm, 8)(x, y);
+    });
+  }
+}
+
+/**
+ * Paint every real Classic face, leaving all unused atlas padding transparent,
+ * as it is in ordinary Minecraft skins. Legacy input stores only the shared
+ * head/torso and the right limbs; the converter generates the left side.
+ */
+function classicAtlas(palette, { legacy = false, overlay = false } = {}) {
+  const height = legacy ? LEGACY_HEIGHT : CLASSIC_HEIGHT;
+  const image = blank(height);
+  paintHead(image, palette);
+  paintTorso(image, palette);
+  paintArm(image, classicParts.armRight, palette);
+  paintLeg(image, classicParts.legRight, palette);
+  if (!legacy) {
+    paintArm(image, classicParts.armLeft, palette);
+    paintLeg(image, classicParts.legLeft, palette);
+  }
+  if (overlay && !legacy) {
+    fill(image, overlayHead, noise('#f7dc6f', '#b9770e', 2));
   }
   return image;
 }
 
-function legacyAtlas(palette) {
-  const image = blank(LEGACY_HEIGHT);
-  drawClassicBase(image, LEGACY_HEIGHT, palette, true);
+const SLIM_RELATIVE = {
+  right: [0, 4, 4, 12],
+  front: [4, 4, 3, 12],
+  left: [7, 4, 4, 12],
+  back: [11, 4, 3, 12],
+  top: [4, 0, 3, 4],
+  bottom: [7, 0, 3, 4],
+};
+const slimLimb = (x, y) =>
+  Object.fromEntries(
+    Object.entries(SLIM_RELATIVE).map(([name, [dx, dy, w, h]]) => [name, [x + dx, y + dy, w, h]]),
+  );
+
+function slimAtlas(palette, withOverlay = false) {
+  const image = blank(CLASSIC_HEIGHT);
+  paintHead(image, palette);
+  paintTorso(image, palette);
+  const base = classicAtlas(palette);
+  for (const [file, faces] of [
+    [base, [HEAD_FACES, TORSO_FACES, classicParts.legRight, classicParts.legLeft]],
+  ]) {
+    for (const group of faces) {
+      for (const rect of group) {
+        fill(image, rect, (x, y) => {
+          const src = ((rect[1] + y) * WIDTH + rect[0] + x) * 4;
+          return [file[src], file[src + 1], file[src + 2], 255];
+        });
+      }
+    }
+  }
+  for (const [originX, originY] of [[40, 16], [32, 48]]) {
+    const parts = slimLimb(originX, originY);
+    for (const [name, face] of Object.entries(parts)) {
+      fill(image, face, (x, y) => {
+        // Slim faces are three pixels wide except the depth-4 sides.
+        if (face[2] === 3 && name === 'top') return rgba(palette.arm);
+        if (name === 'right' || name === 'left') {
+          return (x + (originX % 7)) % 3 === 0 ? rgba(palette.accent) : rgba(palette.arm);
+        }
+        if (y >= 10) return rgba(palette.shoe);
+        return noise(palette.arm, palette.shoulder ?? palette.accent, 5)(x, y);
+      });
+    }
+  }
+  if (withOverlay) {
+    fill(image, overlayHead, noise('#f7dc6f', '#b9770e', 2));
+  }
   return image;
 }
 
@@ -142,30 +231,72 @@ function insertChunk(png, type, data) {
 }
 
 const palettes = [
-  { file: 'skin-a-classic.png', skin: '#f2c57c', hair: '#603813', accent: '#e67e22', shirt: '#2874a6', arm: '#2e86c1', pants: '#34495e', shoe: '#17202a' },
-  { file: 'skin-b-legacy.png', skin: '#aed6f1', hair: '#1b2631', accent: '#f4d03f', shirt: '#196f3d', arm: '#58d68d', pants: '#6e2c00', shoe: '#2e4053' },
-  { file: 'skin-c-classic.png', skin: '#f9e79f', hair: '#7b241c', accent: '#ec7063', shirt: '#7d3c98', arm: '#af7ac5', pants: '#1f618d', shoe: '#1b2631' },
+  {
+    file: 'skin-a-classic.png',
+    skin: '#f2c57c',
+    hair: '#603813',
+    accent: '#e67e22',
+    shirt: '#2874a6',
+    arm: '#2e86c1',
+    shoulder: '#58a6d8',
+    pants: '#34495e',
+    shoe: '#17202a',
+  },
+  {
+    file: 'skin-b-legacy.png',
+    skin: '#aed6f1',
+    hair: '#1b2631',
+    accent: '#f4d03f',
+    shirt: '#196f3d',
+    arm: '#2ecc71',
+    shoulder: '#7dcea0',
+    pants: '#6e2c00',
+    shoe: '#2e4053',
+  },
+  {
+    file: 'skin-c-classic.png',
+    skin: '#f9e79f',
+    hair: '#7b241c',
+    accent: '#ec7063',
+    shirt: '#7d3c98',
+    arm: '#af7ac5',
+    shoulder: '#d2b4de',
+    pants: '#1f618d',
+    shoe: '#1b2631',
+  },
 ];
 
 const files = {};
 for (const [index, palette] of palettes.entries()) {
-  const data = index === 1 ? legacyAtlas(palette) : classicAtlas(palette, true);
+  const data =
+    index === 1
+      ? classicAtlas(palette, { legacy: true })
+      : classicAtlas(palette, { overlay: true });
   const png = encodePng(data, WIDTH, index === 1 ? LEGACY_HEIGHT : CLASSIC_HEIGHT);
   files[palette.file] = png;
   await writeFile(join(output, palette.file), png);
 }
 
-// Slim / incomplete arm test: an otherwise complete classic atlas with a
-// transparent unused arm texel. No real user asset is included in this repo.
-const slim = classicAtlas(palettes[0], false);
-for (const [x, y] of [[40, 16], [41, 16], [48, 48], [49, 48]]) {
-  put(slim, CLASSIC_HEIGHT, x, y, [0, 0, 0, 0]);
-}
-await writeFile(join(output, 'slim-rejected.png'), encodePng(slim, WIDTH, CLASSIC_HEIGHT));
+const slim = slimAtlas(palettes[2], true);
+await writeFile(
+  join(output, 'skin-d-slim.png'),
+  encodePng(slim, WIDTH, CLASSIC_HEIGHT),
+);
 
-const transparent = classicAtlas(palettes[0], false);
-put(transparent, CLASSIC_HEIGHT, 24, 22, [0, 0, 0, 0]);
-await writeFile(join(output, 'transparent-rejected.png'), encodePng(transparent, WIDTH, CLASSIC_HEIGHT));
+// A real helper face pixel is missing here (not unused atlas padding).
+const incomplete = classicAtlas(palettes[0]);
+put(incomplete, 44, 20, [0, 0, 0, 0]);
+await writeFile(
+  join(output, 'incomplete-arms.png'),
+  encodePng(incomplete, WIDTH, CLASSIC_HEIGHT),
+);
+
+const transparent = classicAtlas(palettes[0]);
+put(transparent, 24, 22, [0, 0, 0, 0]);
+await writeFile(
+  join(output, 'transparent-rejected.png'),
+  encodePng(transparent, WIDTH, CLASSIC_HEIGHT),
+);
 
 const wrongSize = new Uint8Array(128 * 128 * 4).fill(255);
 await writeFile(join(output, 'wrong-size.png'), encodePng(wrongSize, 128, 128));
@@ -186,6 +317,8 @@ await writeFile(join(output, 'NOTICE.txt'), [
   'These PNGs are synthetic fixtures generated by scripts/generate-fixtures.mjs.',
   'They are not copied from Blocky Passenger or any third-party skin pack.',
   'skin-a-classic.png, skin-b-legacy.png and skin-c-classic.png are intentionally distinct.',
+  'skin-d-slim.png exercises the Slim-to-Classic arm texture approximation.',
+  'Unused atlas padding is transparent, like ordinary Minecraft skins.',
   '',
 ].join('\n'));
 

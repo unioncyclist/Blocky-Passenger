@@ -60,7 +60,7 @@ describe('PNG validation and skin normalization', () => {
 
     const source = decodePng(fixture(names[1]));
     const atlas = sourceResult.skin.atlas;
-    const faces = layoutForTests.faces;
+    const faces = layoutForTests.classicFaces;
     const fromRight: Record<keyof typeof faces, keyof typeof faces> = {
       front: 'front',
       back: 'back',
@@ -94,11 +94,11 @@ describe('PNG validation and skin normalization', () => {
     }
   });
 
-  it('does not let the legacy conversion alter the copied classic regions', async () => {
+  it('does not let the legacy conversion alter the copied face texels', async () => {
     const input = decodePng(fixture(names[1]));
     const result = await inspectSkin(fixture(names[1]));
     if (!result.ok) throw new Error('legacy fixture rejected');
-    for (const rect of layoutForTests.legacy) {
+    for (const rect of layoutForTests.legacyParts.flat()) {
       for (let y = 0; y < rect.h; y++) {
         for (let x = 0; x < rect.w; x++) {
           const p = ((rect.y + y) * 64 + rect.x + x) * 4;
@@ -112,8 +112,51 @@ describe('PNG validation and skin normalization', () => {
     }
   });
 
-  it('rejects transparent arm texels as Slim / incomplete and body holes as transparent base', async () => {
-    expect(await rejected('slim-rejected.png')).toBe('slim-unsupported');
+  it('accepts transparent atlas padding in a classic skin without filling holes in the artwork', async () => {
+    const raw = decodePng(fixture(names[0]));
+    expect(raw.data[(16 * 64 + 40) * 4 + 3]).toBe(0); // unused arm padding
+    expect(raw.data[(4 * 64 + 4) * 4 + 3]).toBe(0); // unused head padding
+    const result = await inspectSkin(fixture(names[0]));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.skin.profile).toBe('classic64');
+    expect(result.skin.atlas[(16 * 64 + 40) * 4 + 3]).toBe(255); // bled opaque
+  });
+
+  it('accepts a Slim skin and expands each arm face to Classic 4-pixel widths', async () => {
+    const raw = decodePng(fixture('skin-d-slim.png'));
+    expect(raw.data[(16 * 64 + 40) * 4 + 3]).toBe(0);
+    const result = await inspectSkin(fixture('skin-d-slim.png'));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.skin.profile).toBe('slim64');
+    expect(result.skin.upgradedLegacy).toBe(false);
+    expect(result.skin.ignoredOutsideBase).toBe(true);
+    const stretch = [0, 1, 1, 2];
+    for (const origin of [layoutForTests.armOrigins.right, layoutForTests.armOrigins.left]) {
+      for (const face of layoutForTests.slimToClassicArm) {
+        for (let y = 0; y < face.dst.h; y++) {
+          for (let x = 0; x < face.dst.w; x++) {
+            const sx = origin.x + face.src.x + (face.stretch ? stretch[x] : x);
+            const sy = origin.y + face.src.y + y;
+            const dx = origin.x + face.dst.x + x;
+            const dy = origin.y + face.dst.y + y;
+            const sourceP = (sy * 64 + sx) * 4;
+            const targetP = (dy * 64 + dx) * 4;
+            expect([...result.skin.atlas.subarray(targetP, targetP + 3)]).toEqual([
+              raw.data[sourceP],
+              raw.data[sourceP + 1],
+              raw.data[sourceP + 2],
+            ]);
+            expect(result.skin.atlas[targetP + 3]).toBe(255);
+          }
+        }
+      }
+    }
+  });
+
+  it('rejects missing helper pixels as incomplete arms and transparent body faces as transparent base', async () => {
+    expect(await rejected('incomplete-arms.png')).toBe('incomplete-arms');
     expect(await rejected('transparent-rejected.png')).toBe('transparent-base');
   });
 
@@ -272,6 +315,8 @@ describe('lightweight SCS patch', () => {
     }
     const manifest = new TextDecoder().decode(entries['manifest.sii']);
     expect(manifest).toContain(`package_version: "${patch.packageVersion}"`);
+    expect(manifest).toContain('mod_package : .latest');
+    expect(manifest).not.toContain('blocky_passenger_custom_skins');
     expect(manifest).not.toContain('skin-a-classic');
     const description = new TextDecoder().decode(entries['description.txt']);
     expect(description).toContain('3840534418');

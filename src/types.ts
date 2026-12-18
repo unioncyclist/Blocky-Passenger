@@ -17,7 +17,7 @@ export type SkinIssueCode =
   | 'unsupported-png'
   | 'invalid-png'
   | 'dimensions'
-  | 'slim-unsupported'
+  | 'incomplete-arms'
   | 'transparent-base'
   | 'file-too-large';
 
@@ -31,7 +31,7 @@ export interface NormalizedSkin {
   atlas: Uint8Array;
   /** SHA-256 of the normalized 64 x 64 base-layer atlas. */
   digest: string;
-  profile: 'legacy32' | 'classic64';
+  profile: 'legacy32' | 'classic64' | 'slim64';
   upgradedLegacy: boolean;
   ignoredOutsideBase: boolean;
 }
@@ -100,4 +100,3 @@ export type WorkerResponse =
       requestId: string;
       message: string;
     };
-

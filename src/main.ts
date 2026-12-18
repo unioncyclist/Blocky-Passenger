@@ -108,7 +108,7 @@ const ISSUE_KEYS: Record<SkinIssueCode, MessageKey> = {
   'unsupported-png': 'issueUnsupportedPng',
   'invalid-png': 'issueInvalidPng',
   dimensions: 'issueDimensions',
-  'slim-unsupported': 'issueSlim',
+  'incomplete-arms': 'issueIncompleteArms',
   'transparent-base': 'issueTransparentBase',
   'file-too-large': 'issueTooLarge',
 };
@@ -568,6 +568,7 @@ function renderFiles(state: DerivedState): void {
       const skin = item.inspection.skin;
       addStatus(info, t(lang, 'statusReady'), 'is-ready');
       if (skin.upgradedLegacy) addStatus(info, t(lang, 'statusLegacy'), 'is-ready');
+      if (skin.profile === 'slim64') addStatus(info, t(lang, 'statusSlim'), 'is-warning');
       if (skin.ignoredOutsideBase) {
         addStatus(info, t(lang, 'statusOverlay'), 'is-warning');
       }
