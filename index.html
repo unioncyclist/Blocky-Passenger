@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blocky Passenger 自定义皮肤</title>
+    <meta
+      name="description"
+      id="metaDescription"
+      content="上传 Minecraft 经典皮肤，在浏览器内生成 ETS2 Blocky Passenger 1.0 的轻量自定义皮肤补丁。"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f3f3" id="themeColor" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'"
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script src="%BASE_URL%theme-init.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="skipLink">跳到主要内容</a>
+    <div class="mica" aria-hidden="true"></div>
+
+    <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 15.5V4.25m0 0L7.75 8.5M12 4.25l4.25 4.25M4.75 14.5v3.25c0 1.1.9 2 2 2h10.5c1.1 0 2-.9 2-2V14.5" />
+      </symbol>
+      <symbol id="i-image" viewBox="0 0 24 24">
+        <rect x="3.25" y="4.25" width="17.5" height="15.5" rx="2.25" />
+        <circle cx="8.5" cy="9.25" r="1.5" />
+        <path d="m4 17 4.8-4.6 3.4 3 2.8-2.7 5 4.3" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 10.75v5.5M12 7.75h.01" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3.2 19 6v5.5c0 4.5-2.8 7.7-7 9.3-4.2-1.6-7-4.8-7-9.3V6z" />
+        <path d="m8.8 12 2.2 2.2 4.2-4.4" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 4v11m0 0-4.25-4.25M12 15l4.25-4.25M4.75 19.25h14.5" />
+      </symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8.2 12.1 2.55 2.55 5.15-5.3" />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24">
+        <path d="m5.25 9 6.75 6.75L18.75 9" />
+      </symbol>
+      <symbol id="i-weather-moon" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M20.03 17a10 10 0 0 1-16.9.68.75.75 0 0 1 .36-1.13c3.77-1.35 5.79-2.91 6.96-5.15 1.23-2.35 1.55-4.93.69-8.46A.75.75 0 0 1 11.9 2 10 10 0 0 1 20.03 17m-8.25-4.9c-1.25 2.39-3.31 4.1-6.82 5.5a8.5 8.5 0 0 0 13.77-1.35 8.5 8.5 0 0 0-5.9-12.63c.64 3.39.22 6.05-1.05 8.48"
+        />
+      </symbol>
+      <symbol id="i-weather-sunny" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 2c.41 0 .75.34.75.75v1.5a.75.75 0 0 1-1.5 0v-1.5c0-.41.34-.75.75-.75m0 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10m0-1.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7m9.25-2.75a.75.75 0 0 0 0-1.5h-1.5a.75.75 0 0 0 0 1.5zM12 19c.41 0 .75.34.75.75v1.5a.75.75 0 0 1-1.5 0v-1.5c0-.41.34-.75.75-.75m-7.75-6.25a.75.75 0 0 0 0-1.5h-1.5a.75.75 0 0 0 0 1.5zm-.03-8.53c.3-.3.77-.3 1.06 0l1.5 1.5a.75.75 0 0 1-1.06 1.06l-1.5-1.5a.75.75 0 0 1 0-1.06m1.06 15.56a.75.75 0 1 1-1.06-1.06l1.5-1.5a.75.75 0 1 1 1.06 1.06zm14.5-15.56a.75.75 0 0 0-1.06 0l-1.5 1.5a.75.75 0 0 0 1.06 1.06l1.5-1.5c.3-.3.3-.77 0-1.06m-1.06 15.56a.75.75 0 1 0 1.06-1.06l-1.5-1.5a.75.75 0 1 0-1.06 1.06z"
+        />
+      </symbol>
+      <symbol id="i-install" viewBox="0 0 24 24">
+        <path d="M4.25 5.75 12 3l7.75 2.75v6.1c0 4.05-2.75 7.08-7.75 9.15-5-2.07-7.75-5.1-7.75-9.15z" />
+        <path d="M12 7.5v8m0 0-2.75-2.8M12 15.5l2.75-2.8" />
+      </symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24">
+        <path d="m12 2.8 8.2 4.5v9.4L12 21.2l-8.2-4.5V7.3zM3.9 7.4 12 12l8.1-4.6M12 12v9.2" />
+      </symbol>
+    </svg>
+
+    <header class="appbar" id="appbar">
+      <div class="appbar-inner">
+        <a class="brand" href="#top" aria-label="Blocky Passenger 自定义皮肤首页" data-i18n-aria-label="brandLabel">
+          <span class="brand-mark" aria-hidden="true">BP</span>
+          <span class="brand-text">Blocky Passenger</span>
+        </a>
+        <nav class="nav" aria-label="Sections">
+          <a class="nav-link" href="#converter" data-i18n="navConvert">转换器</a>
+          <a class="nav-link" href="#guide" data-i18n="navGuide">安装说明</a>
+          <a class="nav-link" href="#compatibility" data-i18n="navCompatibility">适配范围</a>
+        </nav>
+        <div class="appbar-actions">
+          <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch this page to English" data-i18n-aria-label="langSwitchAria">
+            <span id="langLabel" data-i18n="langSwitch">EN</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+            <svg class="icon icon-moon" aria-hidden="true"><use href="#i-weather-moon" /></svg>
+            <svg class="icon icon-sun" aria-hidden="true"><use href="#i-weather-sunny" /></svg>
+            <span class="theme-toggle-label" id="themeToggleLabel" aria-hidden="true" data-i18n="themeDarkLabel">深色</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="heroTitle">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="badge hero-badge" data-i18n="heroBadge">ETS2 · BLOCKY PASSENGER 1.0</span>
+            <h1 id="heroTitle" data-i18n="heroTitle">让你的皮肤，坐上乘客席。</h1>
+            <p class="hero-lead" data-i18n="heroLead">
+              上传 Minecraft 经典皮肤，在浏览器里生成一个只替换外观的轻量补丁。模型、姿势和定义继续由原模组提供，你的图片不会离开这台设备。
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#converter">
+                <svg class="icon icon-line" aria-hidden="true"><use href="#i-upload" /></svg>
+                <span data-i18n="heroChoose">选择皮肤</span>
+              </a>
+              <a class="btn btn-subtle" href="#guide">
+                <svg class="icon icon-line" aria-hidden="true"><use href="#i-info" /></svg>
+                <span data-i18n="heroGuide">查看安装说明</span>
+              </a>
+              <span class="hero-local">
+                <svg class="icon icon-line" aria-hidden="true"><use href="#i-shield" /></svg>
+                <span data-i18n="heroLocal">本地转换 · 无上传</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="layout">
+        <div class="col-main">
+          <section class="section" id="converter" aria-labelledby="uploadTitle">
+            <div class="section-head">
+              <span class="section-icon" aria-hidden="true">
+                <svg class="icon icon-line"><use href="#i-upload" /></svg>
+              </span>
+              <div class="section-heading-copy">
+                <p class="eyebrow" data-i18n="uploadEyebrow">第一步</p>
+                <h2 class="section-title" id="uploadTitle" data-i18n="uploadTitle">选择皮肤图片</h2>
+              </div>
+            </div>
+            <p class="section-intro" data-i18n="uploadDesc">皮肤会被标准化成方块模型使用的基础层。此处只做格式检查，不会改写你的原始文件。</p>
+
+            <div class="card upload-card">
+              <div class="card-body">
+                <button class="dropzone" id="browseButton" type="button" aria-describedby="uploadLimits">
+                  <span class="drop-icon" aria-hidden="true">
+                    <svg class="icon icon-line"><use href="#i-image" /></svg>
+                  </span>
+                  <span class="drop-title" data-i18n="uploadDropTitle">把 PNG 拖到这里，或点击选择</span>
+                  <span class="drop-body" data-i18n="uploadDropBody">一次可选择多张。支持 64×64 经典皮肤和 64×32 旧版皮肤。</span>
+                  <span class="btn btn-primary drop-button" aria-hidden="true">
+                    <svg class="icon icon-line"><use href="#i-upload" /></svg>
+                    <span data-i18n="uploadChoose">选择 PNG 文件</span>
+                  </span>
+                </button>
+                <input id="fileInput" class="visually-hidden" type="file" accept="image/png,.png" multiple />
+                <p class="form-hint" id="uploadLimits" data-i18n="uploadLimits">PNG · 每张不超过 1 MiB · 最多 32 个文件。Slim、非 PNG 和基础层透明空洞会被拒绝。</p>
+                <div class="notice notice-danger" id="uploadMessage" role="alert" hidden></div>
+              </div>
+            </div>
+
+            <div class="queue-head">
+              <h3 class="subhead" id="uploadQueueTitle" data-i18n="uploadQueueTitle">已选择的文件</h3>
+              <p class="queue-count" id="queueCount" aria-live="polite" data-i18n="uploadQueueEmpty">还没有文件。选好的图片会在这里显示检查结果。</p>
+              <div class="queue-actions">
+                <button class="btn-text" id="removeInvalidButton" type="button" data-i18n="uploadClearInvalid" hidden>移除错误项</button>
+                <button class="btn-text" id="clearButton" type="button" data-i18n="uploadClear" hidden>清空全部</button>
+              </div>
+            </div>
+            <ul class="file-list" id="fileList" aria-live="polite"></ul>
+          </section>
+
+          <section class="section" aria-labelledby="reviewTitle">
+            <div class="section-head">
+              <span class="section-icon" aria-hidden="true">
+                <svg class="icon icon-line"><use href="#i-cube" /></svg>
+              </span>
+              <div class="section-heading-copy">
+                <p class="eyebrow" data-i18n="generateEyebrow">第二步</p>
+                <h2 class="section-title" id="reviewTitle" data-i18n="generateTitle">检查并生成补丁</h2>
+              </div>
+            </div>
+            <p class="section-intro" data-i18n="generateDesc">检查预览和随机池分配，然后生成只含贴图的小补丁。任何错误项都处理完或移除后才能生成。</p>
+
+            <div class="card review-card">
+              <div class="card-body">
+                <div class="preview-grid">
+                  <div class="preview-column">
+                    <p class="eyebrow" data-i18n="previewEyebrow">贴图预览</p>
+                    <h3 class="subhead preview-title" data-i18n="previewTitle">看一眼它在方块人身上的样子</h3>
+                    <div class="preview-stage" id="previewStage" data-empty="true">
+                      <canvas
+                        class="preview-canvas"
+                        id="previewCanvas"
+                        tabindex="0"
+                        role="img"
+                        aria-label="可旋转的方块人模型预览，拖动旋转"
+                        data-i18n-aria-label="previewViewAria"
+                      ></canvas>
+                      <canvas
+                        class="preview-fallback"
+                        id="previewFallback"
+                        width="64"
+                        height="64"
+                        role="img"
+                        aria-label="标准化后的 64×64 基础皮肤贴图"
+                        data-i18n-aria-label="previewFallbackAria"
+                        hidden
+                      ></canvas>
+                      <p class="preview-placeholder" id="previewPlaceholder" data-i18n="previewPlaceholder">
+                        选择一张有效皮肤后，这里会出现可旋转的方块人。
+                      </p>
+                    </div>
+                    <div class="preview-toolbar">
+                      <div class="preview-controls">
+                        <button class="btn btn-subtle btn-small" id="previewFront" type="button" data-i18n="previewFront">正面</button>
+                        <button class="btn btn-subtle btn-small" id="previewBack" type="button" data-i18n="previewBack">背面</button>
+                        <button class="btn btn-subtle btn-small" id="previewReset" type="button" data-i18n="previewReset">重置视角</button>
+                      </div>
+                      <span class="preview-hint" id="previewHint" data-i18n="previewHint">拖动旋转 · 键盘方向键也可旋转</span>
+                    </div>
+                    <p class="fine-print" id="previewCaption" data-i18n="previewCaption">
+                      简化示意，不是游戏内截图；不包含第二层、实际姿势、材质光照或座位遮挡。
+                    </p>
+                    <p class="notice notice-info" id="previewNoWebgl" data-i18n="previewNoWebgl" hidden>
+                      这台设备无法显示 WebGL 预览，已改为展示展开后的基础皮肤。
+                    </p>
+                  </div>
+
+                  <div class="pool-column">
+                    <h3 class="subhead" data-i18n="poolTitle">这 32 个槽会如何分配</h3>
+                    <p class="pool-summary" id="poolSummary"></p>
+                    <p class="pool-note" id="poolNote" hidden></p>
+                    <ul class="pool-list" id="poolList"></ul>
+                    <p class="fine-print" id="poolTip" data-i18n="poolTip" hidden>
+                      百分比按 32 个外观 look 等概率抽取计算；短时间看到的结果会波动。
+                    </p>
+                  </div>
+                </div>
+
+                <div class="build-area">
+                  <div class="build-actions">
+                    <button class="btn btn-primary btn-large" id="generateButton" type="button" disabled>
+                      <svg class="icon icon-line" aria-hidden="true"><use href="#i-download" /></svg>
+                      <span id="generateButtonLabel" data-i18n="generateButton">生成自定义补丁</span>
+                    </button>
+                    <span class="build-hint" id="buildHint" aria-live="polite"></span>
+                  </div>
+                  <div class="result-panel" id="resultPanel" role="status" aria-live="polite" hidden>
+                    <span class="result-icon" aria-hidden="true">
+                      <svg class="icon icon-line"><use href="#i-check-circle" /></svg>
+                    </span>
+                    <div class="result-copy">
+                      <h3 id="resultTitle"></h3>
+                      <p id="resultMeta"></p>
+                    </div>
+                    <a class="btn btn-primary" id="downloadLink" href="#" download>
+                      <svg class="icon icon-line" aria-hidden="true"><use href="#i-download" /></svg>
+                      <span data-i18n="downloadLink">下载 .scs 补丁</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="col-side" aria-label="Compatibility and privacy">
+          <div class="side-stack">
+            <section id="compatibility" aria-labelledby="compatibilityTitle">
+              <div class="side-heading">
+                <p class="eyebrow" data-i18n="compatibilityEyebrow">适配基线</p>
+                <h2 class="side-title" id="compatibilityTitle" data-i18n="compatibilityTitle">只适配已验证版本</h2>
+              </div>
+              <div class="card side-card">
+                <div class="card-body">
+                  <p class="side-label" data-i18n="compatibilityVersionLabel">Steam 创意工坊</p>
+                  <p class="version-name" data-i18n="compatibilityVersion">Blocky Passenger 1.0</p>
+                  <p class="side-id" data-i18n="compatibilityId">工坊条目 3840534418</p>
+                  <ul class="check-list">
+                    <li>
+                      <svg class="icon icon-line" aria-hidden="true"><use href="#i-check-circle" /></svg>
+                      <span data-i18n="compatibilityRequire1">原模组已订阅并启用</span>
+                    </li>
+                    <li>
+                      <svg class="icon icon-line" aria-hidden="true"><use href="#i-check-circle" /></svg>
+                      <span data-i18n="compatibilityRequire2">先停用其他自定义补丁</span>
+                    </li>
+                    <li>
+                      <svg class="icon icon-line" aria-hidden="true"><use href="#i-check-circle" /></svg>
+                      <span data-i18n="compatibilityRequire3">本补丁优先级高于原模组</span>
+                    </li>
+                  </ul>
+                  <p class="side-note" data-i18n="compatibilityNoDetect">
+                    网站无法读取你的安装，也不会自动调整模组顺序，请按页面指引手动确认。
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <section aria-labelledby="privacyTitle">
+              <div class="side-heading side-heading-inline">
+                <span class="side-icon" aria-hidden="true">
+                  <svg class="icon icon-line"><use href="#i-shield" /></svg>
+                </span>
+                <h2 class="side-title" id="privacyTitle" data-i18n="privacyTitle">只在这台设备上处理</h2>
+              </div>
+              <div class="card side-card">
+                <div class="card-body">
+                  <p class="side-note side-note-first" data-i18n="privacyBody">
+                    图片直接进入浏览器内存，不上传、不保存草稿、不进入公开图库。刷新页面后需要重新选择文件。
+                  </p>
+                  <ul class="dot-list">
+                    <li data-i18n="privacyPoint1">没有账号或服务器端转换</li>
+                    <li data-i18n="privacyPoint2">补丁在浏览器内编码和打包</li>
+                    <li data-i18n="privacyPoint3">只记住主题与界面语言偏好</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+          </div>
+        </aside>
+      </div>
+
+      <section class="guide-wrap" id="guide" aria-labelledby="guideTitle">
+        <div class="section-head">
+          <span class="section-icon" aria-hidden="true">
+            <svg class="icon icon-line"><use href="#i-install" /></svg>
+          </span>
+          <div class="section-heading-copy">
+            <p class="eyebrow" data-i18n="guideEyebrow">第三步</p>
+            <h2 class="section-title" id="guideTitle" data-i18n="guideTitle">安装、检查与恢复</h2>
+          </div>
+        </div>
+        <p class="section-intro" data-i18n="guideDesc">这是一个本地模组，不会自动写入游戏目录。先确认原模组版本，再按顺序启用。</p>
+
+        <div class="guide-grid">
+          <details class="acc" open>
+            <summary class="acc-summary">
+              <span class="acc-step" aria-hidden="true">01</span>
+              <span class="acc-heading">
+                <h3 class="acc-title" data-i18n="guideBeforeTitle">开始前确认</h3>
+              </span>
+              <span class="acc-chevron" aria-hidden="true">
+                <svg class="icon icon-line"><use href="#i-chevron-down" /></svg>
+              </span>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li data-i18n="guideBefore1">Steam 创意工坊订阅的原模组必须是 1.0（工坊条目 3840534418）。版本不符时，网页无法检测，补丁也可能不生效。</li>
+                <li data-i18n="guideBefore2">原模组必须继续启用，因为它提供模型、姿势和材质。这个补丁只替换它引用的 32 张皮肤贴图。</li>
+                <li data-i18n="guideBefore3">不要把多个生成的自定义补丁同时启用，它们会争用同一批贴图路径。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc" open>
+            <summary class="acc-summary">
+              <span class="acc-step" aria-hidden="true">02</span>
+              <span class="acc-heading">
+                <h3 class="acc-title" data-i18n="guideInstallTitle">安装步骤</h3>
+              </span>
+              <span class="acc-chevron" aria-hidden="true">
+                <svg class="icon icon-line"><use href="#i-chevron-down" /></svg>
+              </span>
+            </summary>
+            <div class="acc-body">
+              <ol>
+                <li data-i18n="guideStep1">下载生成的 .scs。它只在浏览器里由你的图片构建，不需要解压。</li>
+                <li data-i18n="guideStep2">打开 ETS2 的用户文档目录下的 mod 文件夹，把 .scs 放进去。Windows 默认通常是“文档\Euro Truck Simulator 2\mod”。</li>
+                <li data-i18n="guideStep3">启动 ETS2，在模组管理器里确认 Blocky Passenger 1.0 和刚放入的自定义补丁都已启用，并且没有启用其他自定义补丁。</li>
+                <li data-i18n="guideStep4">把自定义补丁的优先级设得比 Blocky Passenger 原模组更高，再完全退出并重新启动游戏。</li>
+                <li data-i18n="guideStep5">进入一条有客车乘客的线路。如果补丁生效，乘客不应再出现内置的 32 款外观，而只会在你上传的外观中随机。</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="acc">
+            <summary class="acc-summary">
+              <span class="acc-step" aria-hidden="true">03</span>
+              <span class="acc-heading">
+                <h3 class="acc-title" data-i18n="guideCheckTitle">如果看不到自定义皮肤</h3>
+              </span>
+              <span class="acc-chevron" aria-hidden="true">
+                <svg class="icon icon-line"><use href="#i-chevron-down" /></svg>
+              </span>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li data-i18n="guideCheck1">检查原模组是否确实是 1.0，并且和补丁一起启用。</li>
+                <li data-i18n="guideCheck2">提高补丁优先级；停用旧补丁，只留最新生成的一个。完全退出后重新启动 ETS2。</li>
+                <li data-i18n="guideCheck3">如果仍无变化，不要反复加载；保留 game.log.txt 并向工坊作者反馈所用版本。网页只能提示适配范围，不能判断本地覆盖为何失败。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc">
+            <summary class="acc-summary">
+              <span class="acc-step" aria-hidden="true">04</span>
+              <span class="acc-heading">
+                <h3 class="acc-title" data-i18n="guideRecoverTitle">恢复与移除</h3>
+              </span>
+              <span class="acc-chevron" aria-hidden="true">
+                <svg class="icon icon-line"><use href="#i-chevron-down" /></svg>
+              </span>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li data-i18n="guideRecover1">停用或删除自定义补丁即可恢复内置皮肤；原创意工坊模组不需要重装，也不会被网页修改。</li>
+                <li data-i18n="guideRecover2">单张皮肤会填满全部 32 个槽，因此所有乘客使用同一张外观；这是预期行为。</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="noscript">此转换器需要在浏览器中启用 JavaScript。所有转换都在你的设备上完成，不会上传图片。<br />This converter needs JavaScript enabled in your browser. All conversion runs on your device; no images are uploaded.</p>
+      </noscript>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span class="footer-copy">Blocky Passenger · unioncyclist</span>
+        <span class="footer-note" data-i18n="footerNote">独立工具，与 SCS Software 或 Mojang 没有关联。</span>
+        <nav class="footer-nav" aria-label="External links">
+          <a href="https://unioncyclist.github.io/" target="_blank" rel="noopener" data-i18n="footerHome">个人主页</a>
+          <a href="https://github.com/unioncyclist/Blocky-Passenger" target="_blank" rel="noopener" data-i18n="footerSource">项目源码</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
