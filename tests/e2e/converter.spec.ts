@@ -13,6 +13,12 @@ async function waitForChecks(page: Page): Promise<void> {
   await expect(page.locator('.file-status.is-pending')).toHaveCount(0, { timeout: 15_000 });
 }
 
+async function screenshotFromTop(page: Page, path: string): Promise<void> {
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(120);
+  await page.screenshot({ path, fullPage: true });
+}
+
 async function openInChinese(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on('console', (message) => {
@@ -32,7 +38,7 @@ test('loads the Fluent-themed converter with no errors or third-party requests',
   await expect(page.locator('#generateButton')).toBeDisabled();
   await expect(page.locator('.queue-empty')).toBeVisible();
   await expect(page.locator('link[rel="stylesheet"]')).toHaveCount(1);
-  await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: true });
+  await screenshotFromTop(page, 'test-results/home-desktop.png');
 
   for (const request of requests) {
     expect(request.startsWith('GET ')).toBe(true);
@@ -66,7 +72,7 @@ test('validates, previews, allocates and downloads the exact light patch', async
   // Legacy and overlay guidance are both visible in the file list.
   await expect(page.locator('.file-list')).toContainText('旧版 64×32');
   await expect(page.locator('.file-list')).toContainText('基础层之外的多余像素（例如第二层）已忽略');
-  await page.screenshot({ path: 'test-results/three-skins-desktop.png', fullPage: true });
+  await screenshotFromTop(page, 'test-results/three-skins-desktop.png');
 
   await page.locator('#generateButton').click();
   await expect(page.locator('#resultPanel')).toBeVisible({ timeout: 20_000 });
@@ -86,7 +92,7 @@ test('validates, previews, allocates and downloads the exact light patch', async
     const key = `material/blocky/skin_${String(slot).padStart(2, '0')}.dds`;
     expect(entries[key]).toHaveLength(87536);
   }
-  await page.screenshot({ path: 'test-results/generated-desktop.png', fullPage: true });
+  await screenshotFromTop(page, 'test-results/generated-desktop.png');
   expect(errors).toEqual([]);
 });
 
@@ -178,7 +184,7 @@ test('switches language and theme, and clears uploaded files on reload while kee
   await page.locator('#themeToggle').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.waitForTimeout(350);
-  await page.screenshot({ path: 'test-results/home-dark-english.png', fullPage: true });
+  await screenshotFromTop(page, 'test-results/home-dark-english.png');
   await page.locator('#fileInput').setInputFiles([validPaths[0]]);
   await waitForChecks(page);
   await expect(page.locator('.file-item')).toHaveCount(1);
@@ -258,7 +264,7 @@ test('keeps a usable mobile layout and accessible control names', async ({ page 
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(1);
-  await page.screenshot({ path: 'test-results/mobile.png', fullPage: true });
+  await screenshotFromTop(page, 'test-results/mobile.png');
 });
 
 test('exports the single-skin and three-skin packs for the manual ETS2 acceptance', async ({ page }) => {

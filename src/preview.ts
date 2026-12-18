@@ -24,7 +24,7 @@ interface FacePatch {
   readonly h: number;
 }
 
-interface Cuboid {
+export interface PreviewBlock {
   readonly width: number;
   readonly height: number;
   readonly depth: number;
@@ -63,7 +63,7 @@ function limbFaces(originX: number, originY: number): FacePatch[] {
 }
 
 // The preview faces +Z. Anatomical right is therefore at world -X.
-const MODEL: readonly Cuboid[] = [
+export const PREVIEW_MODEL: readonly PreviewBlock[] = [
   { width: 8, height: 8, depth: 8, cx: 0, cy: 28, cz: 0, faces: HEAD_FACES },
   { width: 8, height: 12, depth: 4, cx: 0, cy: 18, cz: 0, faces: TORSO_FACES },
   { width: 4, height: 12, depth: 4, cx: -6, cy: 18, cz: 0, faces: limbFaces(40, 16) },
@@ -78,6 +78,22 @@ const TARGET_Y = 16;
 const CAMERA_RADIUS = 68;
 const DEFAULT_YAW = 0;
 const DEFAULT_PITCH = 0.14;
+
+/**
+ * The quad that carries each face must have the box face's real dimensions.
+ * In particular, top and bottom span width x depth (not width x height); using
+ * the block's height there produces oversized flaps at the neck and crotch.
+ */
+export function previewPlaneSize(
+  width: number,
+  height: number,
+  depth: number,
+  face: FaceName,
+): { width: number; height: number } {
+  if (face === 'top' || face === 'bottom') return { width, height: depth };
+  if (face === 'right' || face === 'left') return { width: depth, height };
+  return { width, height };
+}
 
 /**
  * Self-contained Fluent-styled viewer. It uses only simple planes and a
@@ -151,7 +167,7 @@ export class BlockPreview {
       const material = new MeshLambertMaterial({ map: texture });
       const character = new Group();
       character.scale.setScalar(1);
-      for (const block of MODEL) {
+      for (const block of PREVIEW_MODEL) {
         for (const face of block.faces) {
           const mesh = this.makeFace(block, face, material);
           character.add(mesh);
@@ -180,9 +196,10 @@ export class BlockPreview {
     }
   }
 
-  private makeFace(block: Cuboid, face: FacePatch, material: MeshLambertMaterial): Mesh {
-    let planeWidth = block.width;
-    let planeHeight = block.height;
+  private makeFace(block: PreviewBlock, face: FacePatch, material: MeshLambertMaterial): Mesh {
+    const plane = previewPlaneSize(block.width, block.height, block.depth, face.name);
+    const planeWidth = plane.width;
+    const planeHeight = plane.height;
     let x = block.cx;
     let y = block.cy;
     let z = block.cz;
@@ -194,11 +211,9 @@ export class BlockPreview {
         z -= block.depth / 2;
         break;
       case 'right':
-        planeWidth = block.depth;
         x -= block.width / 2;
         break;
       case 'left':
-        planeWidth = block.depth;
         x += block.width / 2;
         break;
       case 'top':

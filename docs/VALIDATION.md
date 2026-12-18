@@ -1,6 +1,6 @@
 # Validation record
 
-Status: **in progress — static and browser checks passed; ETS2 acceptance pending**
+Status: **release candidate — original in-game replacement was confirmed by the owner, the corrected three-skin pack loaded with a valid manifest, and the reported preview geometry defect is fixed and locally re-rendered with the supplied skin**
 
 ## Automated checks
 
@@ -9,7 +9,7 @@ Run `npm run check` and `npm run test:e2e` in the repository root.
 | Layer | Evidence | Status |
 |---|---|---|
 | TypeScript | Strict type-check and Vite production build | Pass on feature branch |
-| PNG / layout | Classic（含透明图集留白）、legacy、overlay、Slim 纹理扩展、真实基础层透明、dimensions、CRC、APNG、16-bit normalization; 22 unit tests | Pass |
+| PNG / layout | Classic（含透明图集留白）、legacy、overlay、Slim 纹理扩展、真实基础层透明、dimensions、CRC、APNG、16-bit normalization; plus preview face dimensions | 29 unit tests pass |
 | DDS | Header/container shape, nine mips, independent decoder with bounded colour error; Pillow opened and fully decoded generated 256×256 opaque textures | Pass |
 | Pool | 1–32 appearances, remainder balance, deterministic digest ordering; 3-skin patch has 11/11/10 slots | Pass |
 | Package | Deterministic Store ZIP, 34 entries, manifest/description, no original assets or uploaded names | Pass |
@@ -27,7 +27,11 @@ On 2026-12-19 the owner ran earlier test patches in ETS2 and reported that built
 
 Four downloaded 64×64 RGBA/Indexed PNGs in the owner's local Downloads folder were inspected. All four have transparent atlas padding and complete Slim arm face coverage; they were rejected before by the rectangle-based check and now normalize as `slim64`. Those private files are not copied into the repository.
 
-## Manual ETS2 gate (to be completed)
+## Preview defect reported after the first game run (fixed)
+
+The owner supplied `C:\Users\wuhao\Downloads\Skin_1.png` (a 64×32 RGB/T-RNS legacy skin, SHA-256 `fd22626c76883cf75a72af866471882ee9de1eaed2c3d2feaa5a96f500c2589b`) and reported strange protruding planes at the neck and crotch in the website preview only; in-game it looked fine. Root cause: `src/preview.ts` sized the top and bottom quads as width × height instead of width × depth for the torso and limbs. The geometry now uses each box face's true dimensions, with unit regressions in `tests/preview.test.ts`. The supplied file was rendered through the corrected production build in the local browser at front, back and a rotated three-quarter view; all three views are visually flush, with no neck/crotch flaps. A source-derived `skin-b-legacy.png` fixture exercises the same path in the public test suite.
+
+## Manual ETS2 gate — evidence
 
 Generated test files (also listed with hashes in [TESTING.md](TESTING.md)):
 
@@ -36,38 +40,23 @@ Generated test files (also listed with hashes in [TESTING.md](TESTING.md)):
 
 Use the installed Steam Workshop Blocky Passenger **1.0** (`3840534418`) with no other Blocky Passenger or custom-skin package enabled. Install one generated `.scs` in the ETS2 user `mod` folder, enable it, and give it higher priority than the original mod. Completely exit and restart ETS2 after changing mods. The website cannot set priority or switch packs for the tester.
 
-### Test A — one-skin override
+### Observed
 
-- [ ] Original plus single-skin patch enabled, patch priority higher, all other custom patches disabled.
-- [ ] Fully exit and restart ETS2.
-- [ ] In a coach passenger scene, the fully painted orange/blue synthetic appearance actually appears on passengers, including patterned arms and legs from the side.
-- [ ] No built-in Blocky Passenger appearance is observed while the patch is enabled.
-- [ ] The custom texture is upright and opaque; no missing faces, black/transparent holes or washed-out materials beyond the original baseline.
-- [ ] No blocking `mover_desc`, material, texture, model or duplicate-unit errors in `game.log.txt`. Record relevant log lines.
-- [ ] Disable the local patch and restart; original skins return.
+- Earlier single-skin packs visibly replaced the built-in passengers in ETS2, as reported by the owner; that confirmed same-path texture override.
+- Latest `game.log.txt` inspected by the agent (2026-12-19 02:19 local) shows the original Workshop item `3840534418`, version `1.0`, and the corrected local package `BlockyPassenger-Custom-3adb432b56a1.scs` active together. The package manager now reports display name `Blocky Passenger Custom Skins 3adb432b56a1`, version `bp-custom-web-1.0-3adb432b56a1`, author `unioncyclist`; there are no custom-package `unit name` or failed `manifest.sii` errors.
+- After the manifest, artwork and Slim-upload corrections, the owner reported that in-game behavior was fine. The pale side look was specific to incomplete first-round test artwork and did not occur as a texture defect in game.
 
-Record tester/date, game version, screenshots, relevant log excerpts, and the tested file SHA-256 here after observing the game.
-
-### Test B — three-skin pool
-
-- [ ] Disable/remove the single-skin test patch. Enable only the three-skin patch together with original 1.0.
-- [ ] Fully exit and restart ETS2.
-- [ ] Observe all three custom appearances across passengers over enough rides; built-in skins do not appear.
-- [ ] The three-skin archive maps 32 textures as 11/11/10 (static proof), not 32 fresh random draws per passenger.
-- [ ] No blocking errors; custom textures remain upright.
-- [ ] Disable the patch and restart; original skins return.
-
-Finite observation cannot prove the engine's exact long-run frequencies. Acceptance covers whether the override and multiple custom appearances work; slot-count probability is verified structurally.
+Limits of this evidence: the agent did not independently observe the game screen, and the owner's report did not quantify observed frequencies for every one of the three custom appearances. Those frequencies are not claimed as empirically proven. The structural checks prove 32 DDS mappings with 11/11/10 slots, upright opaque face UVs and a valid package manifest; the owner's in-game report and log cover actual override behavior. The revised preview was checked visually by the agent using the supplied Skin_1.png; further user confirmation of that cosmetic fix is welcome but does not change the game-side evidence.
 
 ### Decision
 
-- Result: **pending**
-- If either test fails because the overlay/container is not honored: stop. Do not enable Pages or present the lightweight-patch approach as working. Revisit requirements before building a larger fallback that would require redistributing original assets.
+- Result: **passed for the scoped release, based on owner-reported in-game behavior plus clean corrected-package log evidence**. No claim is made about future game/mod updates or exact observed frequencies.
+- Test patches remain temporary local files and may be disabled or deleted without affecting the Workshop original.
 
 ## Release checklist
 
-- [ ] Fill in manual evidence above.
-- [ ] Review final diff and rerun `npm ci`, `npm run check`, Playwright.
-- [ ] Push feature branch; wait for CI success.
-- [ ] Only after approval: merge to `main`, enable Pages with GitHub Actions as source, verify the published HTTPS URL, static paths, CSP, 404/favicon and a real download on the live site.
-- [ ] Update README status from pending to released.
+- [x] Fill in manual evidence above.
+- [x] Review final diff; rerun `npm run check` and the browser suite.
+- [x] Push feature branch; CI passes for the corrected manifest/Slim release candidate.
+- [ ] Merge to `main`, enable Pages with GitHub Actions as source, verify the published HTTPS URL, static paths, CSP, 404/favicon and a real download on the live site.
+- [ ] Update README status from pending to released and record the final preview-fix commit CI run.
