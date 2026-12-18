@@ -2,7 +2,7 @@
 
 一个在浏览器内运行的 Minecraft 经典皮肤转换器，为 ETS2 的 **Blocky Passenger 1.0** 生成轻量自定义皮肤补丁。
 
-> **当前发布状态：游戏内覆盖已由作者实测确认，准备发布到 GitHub Pages。** 公开前仍会核验实际 Pages 地址与线上构建；见 [验证记录](docs/VALIDATION.md)。
+> **已公开发布：[https://unioncyclist.github.io/Blocky-Passenger/](https://unioncyclist.github.io/Blocky-Passenger/)**。游戏内贴图覆盖已由作者实测确认；线上构建、实际下载与作者提供的皮肤均已复核，见 [验证记录](docs/VALIDATION.md)。
 
 ![桌面端转换器：上传三张测试皮肤后的预览、随机池与中英文界面](docs/screenshots/converter-desktop.png)
 

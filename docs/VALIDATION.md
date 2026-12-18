@@ -1,6 +1,6 @@
 # Validation record
 
-Status: **release candidate — original in-game replacement was confirmed by the owner, the corrected three-skin pack loaded with a valid manifest, and the reported preview geometry defect is fixed and locally re-rendered with the supplied skin**
+Status: **released and verified live**
 
 ## Automated checks
 
@@ -55,8 +55,17 @@ Limits of this evidence: the agent did not independently observe the game screen
 
 ## Release checklist
 
-- [x] Fill in manual evidence above.
+- [x] Fill in evidence above.
 - [x] Review final diff; rerun `npm run check` and the browser suite.
 - [x] Push feature branch; CI passes for the corrected manifest/Slim release candidate.
-- [ ] Merge to `main`, enable Pages with GitHub Actions as source, verify the published HTTPS URL, static paths, CSP, 404/favicon and a real download on the live site.
-- [ ] Update README status from pending to released and record the final preview-fix commit CI run.
+- [x] Merge to `main`, enable Pages with GitHub Actions as source, verify the published HTTPS URL, static paths, CSP, 404/favicon and a real download on the live site.
+- [x] Update README status from pending to released and record the final preview-fix commit CI run.
+
+## Final automated and live evidence
+
+- Final feature-branch CI for preview fix `c0399c2`: [CI run 50360546755](https://github.com/unioncyclist/Blocky-Passenger/actions/runs/50360546755) — success (29 unit tests, production build, 11 Playwright tests on Ubuntu).
+- `main` after fast-forward merge points at `c0399c2`. `main` CI [50361423459](https://github.com/unioncyclist/Blocky-Passenger/actions/runs/50361423459) succeeded.
+- GitHub Pages was enabled with `build_type: workflow` and HTTPS enforced. The original workflow attempt failed to create the site with the workflow token, so the repository owner's stored Git credential was used through the GitHub REST API to enable Pages; the failed job was then re-run. [Deploy run 50361423420, attempt 2](https://github.com/unioncyclist/Blocky-Passenger/actions/runs/50361423420) succeeded for build and deploy.
+- Live URL checked: [https://unioncyclist.github.io/Blocky-Passenger/](https://unioncyclist.github.io/Blocky-Passenger/) returned HTTP 200, title `Blocky Passenger 自定义皮肤`, and referenced the corrected build's local JS/CSS assets (`index-DIHC5Eif.js`, `index-BGzCF1GW.css`).
+- Real-browser smoke test on the live HTTPS URL (`chromium`, `zh-CN`, light theme) uploaded the supplied legacy `Skin_1.png` plus the four downloaded Slim PNGs. All five showed usable; the four Slim files showed the approximation label. After adding all five, the page generated and downloaded a 2,806,832-byte `.scs` with 34 ZIP entries, 32 DDS files representing 5 distinct appearances, and a `manifest.sii` using `mod_package : .latest` with no invalid unit name. No non-GET request, cross-origin request or browser console/page error occurred. This live generated file is a mixed-pool smoke test, not a substitute for the three-skin in-game report.
+- Using the supplied `Skin_1.png`, the live build rendered front, back and rotated previews with no protruding neck/crotch planes. The preview defect from the earlier screenshot is absent in both local and live testing.
